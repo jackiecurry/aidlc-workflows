@@ -98,13 +98,14 @@ export function App() {
             ? "Graph"
             : "Overview";
 
+  const fluid = route === "dashboard" || nav === "work" || nav === "review";
   const main =
     route === "dashboard" ? (
-      <div className="tw-main-inner tw-main-inner--wide">
+      <div className="tw-main-inner tw-main-inner--fluid">
         <DashboardPage onOpenSpace={openSpace} />
       </div>
     ) : (
-      <div className="tw-main-inner">
+      <div className={`tw-main-inner${fluid ? " tw-main-inner--fluid" : " tw-main-inner--form"}`}>
         <div className="tw-proto-bar">
           <span>
             Flow: {flow === "review-open" && "approve reverse-engineering →"}

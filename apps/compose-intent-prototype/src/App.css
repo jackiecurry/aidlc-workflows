@@ -24,8 +24,10 @@ body {
 
 .tw-shell {
   min-height: 100vh;
+  height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .tw-shell--bare {
@@ -127,10 +129,11 @@ body {
   display: flex;
   flex: 1;
   min-height: 0;
+  overflow: hidden;
 }
 
 .tw-rail {
-  width: 15.5rem;
+  width: clamp(12.5rem, 14vw, 15.5rem);
   flex-shrink: 0;
   background: var(--tw-surface);
   border-right: 1px solid var(--tw-border);
@@ -244,14 +247,31 @@ body {
 
 .tw-main {
   flex: 1;
+  min-width: 0;
   overflow: auto;
   background: var(--tw-bg);
+  display: flex;
+  flex-direction: column;
 }
 
 .tw-main-inner {
-  max-width: 56rem;
+  width: 100%;
+  padding: 0.75rem 1.25rem 2rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: min-content;
+}
+
+.tw-main-inner--fluid {
+  max-width: none;
+  margin: 0;
+  padding: 0.75rem 1.5rem 1.5rem;
+}
+
+.tw-main-inner--form {
+  max-width: 52rem;
   margin: 0 auto;
-  padding: 1rem 1.25rem 4rem;
 }
 
 .tw-foot {
@@ -637,9 +657,19 @@ body {
 /* Work layout */
 .tw-work-layout {
   display: grid;
-  grid-template-columns: 1fr 18rem;
-  gap: 1rem;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) clamp(17rem, 22vw, 22rem);
+  gap: 1.25rem;
+  align-items: stretch;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+.tw-work-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 .tw-work__head h1 {
@@ -663,16 +693,17 @@ body {
 }
 
 .tw-phases {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0;
-  margin: 1rem 0;
+  display: flex;
+  width: 100%;
+  margin: 0.75rem 0 1rem;
 }
 
 .tw-phase {
+  flex: 1;
   background: #e4e4e7;
-  padding: 0.65rem 0.75rem;
+  padding: 0.65rem 0.85rem;
   position: relative;
+  min-width: 0;
 }
 
 .tw-phase--arrow::after {
@@ -732,9 +763,13 @@ body {
   background: var(--tw-surface);
   border: 1px solid var(--tw-border);
   border-radius: 10px;
-  padding: 0.5rem;
+  padding: 0.5rem 0.65rem;
   position: sticky;
-  top: 0.5rem;
+  top: 0;
+  align-self: start;
+  max-height: calc(100vh - 5.5rem);
+  overflow: auto;
+  min-width: 0;
 }
 
 .tw-drawer__tabs {
@@ -836,8 +871,12 @@ body {
   }
 }
 
-.tw-main-inner--wide {
-  max-width: 72rem;
+.tw-compose {
+  width: 100%;
+}
+
+.tw-dashboard {
+  width: 100%;
 }
 
 .tw-dashboard__head {
@@ -998,8 +1037,9 @@ body {
   background: #f5f0e6;
   border: 1px solid #e8dcc8;
   border-radius: 10px;
-  padding: 1rem;
+  padding: 1rem 1.25rem;
   margin-bottom: 1rem;
+  width: 100%;
 }
 
 .tw-questions__head {
@@ -1103,16 +1143,28 @@ body {
 
 .tw-review-layout {
   display: grid;
-  grid-template-columns: 1fr 18rem;
-  gap: 1rem;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) clamp(17rem, 22vw, 22rem);
+  gap: 1.25rem;
+  align-items: stretch;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+.tw-review-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .tw-artifact-feed {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  max-height: 28rem;
+  flex: 1;
+  min-height: 12rem;
+  max-height: min(42vh, 28rem);
   overflow: auto;
   margin-bottom: 1rem;
 }
@@ -1190,18 +1242,48 @@ body {
   text-align: left;
 }
 
-@media (max-width: 900px) {
-  .tw-rail {
-    display: none;
-  }
-  .tw-scope-row,
-  .tw-settings-grid,
-  .tw-cli-row,
+@media (max-width: 1100px) {
   .tw-work-layout,
   .tw-review-layout {
     grid-template-columns: 1fr;
   }
+
+  .tw-drawer {
+    position: static;
+    max-height: none;
+  }
+
+  .tw-phases {
+    flex-direction: column;
+  }
+
+  .tw-phase--arrow::after {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .tw-rail {
+    display: none;
+  }
+
+  .tw-scope-row,
+  .tw-settings-grid,
+  .tw-cli-row {
+    grid-template-columns: 1fr;
+  }
+
   .tw-stage-grid {
     grid-template-columns: 1fr;
+  }
+
+  .tw-shell {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .tw-body {
+    overflow: visible;
   }
 }
