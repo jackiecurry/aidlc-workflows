@@ -1,11 +1,24 @@
-import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { PRIMARY_SPACE_ID, type SpaceCard } from "@/data/demo";
 import { cn } from "@/lib/utils";
-import { LayoutGrid, List } from "lucide-react";
+import {
+  ArrowDownUp,
+  Boxes,
+  GitBranch,
+  LayoutGrid,
+  List,
+  Loader2,
+  Plus,
+} from "lucide-react";
 
 type Props = {
   spaces: SpaceCard[];
@@ -13,84 +26,193 @@ type Props = {
   onNewSpace?: () => void;
 };
 
+type SortKey = "activity" | "name" | "created";
+
+function sortSpaces(spaces: SpaceCard[], sort: SortKey): SpaceCard[] {
+  const copy = [...spaces];
+  if (sort === "name") {
+    copy.sort((a, b) => a.name.localeCompare(b.name));
+    return copy;
+  }
+  if (sort === "created") {
+    copy.sort((a, b) => new Date(b.created).getTime() - new Date(a.created).getTime());
+    return copy;
+  }
+  return copy;
+}
+
+function SpaceRoleBadge({ role }: { role: SpaceCard["role"] }) {
+  return (
+    <span className={cn("tw-role", role === "owner" ? "tw-role--owner" : "tw-role--member")}>{role}</span>
+  );
+}
+
+function InProgressBadge({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <span className="tw-progress">
+      <Loader2 className="tw-progress__spin" aria-hidden />
+      {count} in progress
+    </span>
+  );
+}
+
+function SpaceCardGrid({
+  space,
+  onOpen,
+}: {
+  space: SpaceCard;
+  onOpen: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={cn("tw-space-card", space.id === PRIMARY_SPACE_ID && "tw-space-card--focus")}
+      onClick={onOpen}
+    >
+      <div className="tw-space-card__top">
+        <Boxes className="tw-space-card__glyph" aria-hidden strokeWidth={1.5} />
+        <span className="tw-space-card__name">{space.name}</span>
+        <SpaceRoleBadge role={space.role} />
+      </div>
+      <p className="tw-space-card__repo">
+        <GitBranch className="tw-space-card__repo-icon" aria-hidden strokeWidth={1.5} />
+        {space.repo}
+      </p>
+      <div className="tw-space-card__foot">
+        <InProgressBadge count={space.inProgress} />
+        <div className="tw-space-card__meta">
+          <span>Created on {space.created}</span>
+          <span>Last activity {space.lastActivity}</span>
+        </div>
+      </div>
+    </button>
+  );
+}
+
+function SpaceCardListRow({
+  space,
+  onOpen,
+}: {
+  space: SpaceCard;
+  onOpen: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={cn("tw-space-row", space.id === PRIMARY_SPACE_ID && "tw-space-row--focus")}
+      onClick={onOpen}
+    >
+      <Boxes className="tw-space-row__glyph" aria-hidden strokeWidth={1.5} />
+      <span className="tw-space-row__name">{space.name}</span>
+      <InProgressBadge count={space.inProgress} />
+      <span className="tw-space-row__repo">
+        <GitBranch className="tw-space-row__repo-icon" aria-hidden strokeWidth={1.5} />
+        {space.repo}
+      </span>
+      <SpaceRoleBadge role={space.role} />
+      <span className="tw-space-row__activity">Last activity {space.lastActivity}</span>
+      <span className="tw-space-row__created">Created on {space.created}</span>
+    </button>
+  );
+}
+
 export function DashboardPage({ spaces, onOpenSpace, onNewSpace }: Props) {
   const [view, setView] = useState<"grid" | "list">("grid");
   const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<SortKey>("activity");
 
-  const filtered = spaces.filter((s) => s.name.toLowerCase().includes(query.toLowerCase()));
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const matched = q
+      ? spaces.filter(
+          (s) =>
+            s.name.toLowerCase().includes(q) ||
+            s.repo.toLowerCase().includes(q),
+        )
+      : spaces;
+    return sortSpaces(matched, sort);
+  }, [spaces, query, sort]);
 
   return (
-    <div className="tw-dashboard w-full space-y-4">
-      <header className="flex flex-wrap items-start justify-between gap-4">
+    <div className="tw-dashboard">
+      <header className="tw-dashboard__head">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold">
-            <span className="text-primary">◆</span> Spaces
+          <h1 className="tw-dashboard__title">
+            <span className="tw-dashboard__icon" aria-hidden>
+              ◆
+            </span>
+            Spaces
           </h1>
-          <p className="text-muted-foreground text-base">Shared workspaces where people and AI agents build together.</p>
+          <p className="tw-dashboard__subtitle">
+            Shared workspaces where people and AI agents build together.
+          </p>
         </div>
-        <Button type="button" onClick={onNewSpace}>
-          + New Space
+        <Button
+          type="button"
+          className="tw-dashboard__new bg-foreground text-background hover:bg-foreground/90"
+          onClick={onNewSpace}
+        >
+          <Plus aria-hidden />
+          New Space
         </Button>
       </header>
 
-      <div className="flex flex-wrap gap-2">
-        <Input className="max-w-md flex-1" placeholder="Search spaces…" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <select className="border-input bg-background h-9 rounded-md border px-3 text-sm">
-          <option>Last activity</option>
-        </select>
-        <div className="border-input flex overflow-hidden rounded-md border">
-          <Button
+      <div className="tw-dashboard__toolbar">
+        <Input
+          className="tw-dashboard__search"
+          placeholder="Search spaces…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
+          <SelectTrigger className="tw-dashboard__sort h-9 w-[10.5rem]">
+            <ArrowDownUp className="size-3.5 opacity-60" aria-hidden />
+            <SelectValue placeholder="Last activity" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="activity">Last activity</SelectItem>
+            <SelectItem value="name">Name</SelectItem>
+            <SelectItem value="created">Created date</SelectItem>
+          </SelectContent>
+        </Select>
+        <div className="tw-view-toggle" role="group" aria-label="View mode">
+          <button
             type="button"
-            variant={view === "grid" ? "secondary" : "ghost"}
-            size="icon"
+            className={view === "grid" ? "tw-view-toggle__on" : undefined}
             onClick={() => setView("grid")}
             aria-label="Grid view"
+            aria-pressed={view === "grid"}
           >
             <LayoutGrid className="size-4" />
-          </Button>
-          <Button
+          </button>
+          <button
             type="button"
-            variant={view === "list" ? "secondary" : "ghost"}
-            size="icon"
+            className={view === "list" ? "tw-view-toggle__on" : undefined}
             onClick={() => setView("list")}
             aria-label="List view"
+            aria-pressed={view === "list"}
           >
             <List className="size-4" />
-          </Button>
+          </button>
         </div>
       </div>
 
-      <div className={cn(view === "grid" ? "grid gap-3 sm:grid-cols-2 xl:grid-cols-3" : "flex flex-col gap-2")}>
-        {filtered.map((space) => (
-          <Card
-            key={space.id}
-            className={cn(
-              "cursor-pointer transition-colors hover:border-primary/40",
-              space.id === PRIMARY_SPACE_ID && "border-primary/50",
-            )}
-            onClick={() => onOpenSpace(space)}
-          >
-            <CardContent className="space-y-2 p-4">
-              <div className="flex items-center gap-2">
-                <span className="text-muted-foreground">▣</span>
-                <span className="flex-1 font-semibold">{space.name}</span>
-                <Badge variant={space.role === "owner" ? "default" : "secondary"} className="text-[10px] uppercase">
-                  {space.role}
-                </Badge>
-              </div>
-              <p className="text-muted-foreground text-xs">{space.repo}</p>
-              <div className="flex flex-col gap-1 text-[11px]">
-                <Badge variant="outline" className="w-fit border-green-200 bg-green-50 text-green-800">
-                  {space.inProgress} in progress
-                </Badge>
-                <span className="text-muted-foreground">
-                  Created {space.created} · Last activity {space.lastActivity}
-                </span>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      {filtered.length === 0 ? (
+        <p className="tw-dashboard__empty tw-muted">No spaces match your search.</p>
+      ) : view === "grid" ? (
+        <div className="tw-space-grid">
+          {filtered.map((space) => (
+            <SpaceCardGrid key={space.id} space={space} onOpen={() => onOpenSpace(space)} />
+          ))}
+        </div>
+      ) : (
+        <div className="tw-space-list">
+          {filtered.map((space) => (
+            <SpaceCardListRow key={space.id} space={space} onOpen={() => onOpenSpace(space)} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
