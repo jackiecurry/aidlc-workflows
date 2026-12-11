@@ -17,23 +17,23 @@ export function ReviewPage({ onApprove }: Props) {
   const active = REVIEW_ARTIFACTS.find((a) => a.slug === activeSlug) ?? REVIEW_ARTIFACTS[0];
 
   const previewPanel = (
-    <div className="text-sm">
+    <div className="text-sm leading-relaxed">
       <div className="mb-3 flex items-center gap-2 font-medium">
         <span className="bg-primary size-2 rounded-full" />
         DEPENDENCIES
       </div>
       <h3 className="mb-2 font-semibold">Dependencies</h3>
-      <p className="text-muted-foreground mb-3 text-xs">
+      <p className="text-muted-foreground mb-3 text-sm">
         <strong className="text-foreground">Declared dependencies</strong>
         <br />
         None. There are no dependency manifests or lock files in the repository.
       </p>
-      <p className="text-muted-foreground mb-3 text-xs">
+      <p className="text-muted-foreground mb-3 text-sm">
         <strong className="text-foreground">Internal cross-package dependencies</strong>
         <br />
         None (single file, no packages).
       </p>
-      <table className="mb-3 w-full border-collapse text-xs">
+      <table className="mb-3 w-full border-collapse text-sm">
         <thead>
           <tr className="border-b text-left">
             <th className="py-1 pr-2">Dependency</th>
@@ -49,7 +49,7 @@ export function ReviewPage({ onApprove }: Props) {
           </tr>
         </tbody>
       </table>
-      <p className="text-muted-foreground text-xs">
+      <p className="text-muted-foreground text-sm">
         Repo is read to learn the API; it does not join the intent unless a later stage requires changes.
       </p>
     </div>
@@ -58,7 +58,7 @@ export function ReviewPage({ onApprove }: Props) {
   return (
     <div className="tw-review-layout">
       <div className="tw-review-main">
-        <p className="text-muted-foreground text-sm">Reverse engineering · gate</p>
+        <p className="tw-review-gate">Reverse engineering · gate</p>
         <div className="tw-artifact-feed">
           {REVIEW_ARTIFACTS.map((a) => (
             <article
@@ -91,7 +91,8 @@ export function ReviewPage({ onApprove }: Props) {
             <Label htmlFor="review-feedback">Feedback for the agent</Label>
             <Textarea
               id="review-feedback"
-              rows={3}
+              className="min-h-28"
+              rows={4}
               placeholder="What should the agent change before this stage can continue?"
             />
           </div>
@@ -99,12 +100,13 @@ export function ReviewPage({ onApprove }: Props) {
             <Label htmlFor="review-learning">Anything to add for next time? (optional)</Label>
             <Textarea
               id="review-learning"
-              rows={2}
+              className="min-h-24"
+              rows={3}
               placeholder="A convention, constraint or gotcha that should steer future work in this project."
             />
           </div>
           <h3 className="tw-decision__preview-title">Preview: {active?.title}</h3>
-          <div className="flex flex-wrap gap-2">
+          <div className="tw-decision__actions flex flex-wrap gap-2">
             <Button type="button" variant="outline">
               Back to intent
             </Button>
