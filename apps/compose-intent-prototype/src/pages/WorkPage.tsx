@@ -4,6 +4,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DEMO_INTENT_TITLE } from "@/data/demo";
 import { REVIEW_ARTIFACTS } from "@/data/reviewArtifacts";
 import type { RunFlow } from "@/types";
 import { Info } from "lucide-react";
@@ -23,7 +24,7 @@ export function WorkPage({ flow, onOpenReview, onQuestionSubmit }: Props) {
     <div className="tw-work-layout">
       <div className="tw-work-main">
         <header className="tw-work__head">
-          <h1>Designer's Library</h1>
+          <h1>{DEMO_INTENT_TITLE}</h1>
           <div className="tw-work__badges">
             <span className="tw-chip">AI-DLC 2.11.4</span>
             <span className="tw-chip">Autonomous construction</span>

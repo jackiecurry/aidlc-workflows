@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { SPACE_CARDS, type SpaceCard } from "@/data/spaces";
+import { PRIMARY_SPACE_ID, SPACE_CARDS, type SpaceCard } from "@/data/demo";
 import { cn } from "@/lib/utils";
 import { LayoutGrid, List } from "lucide-react";
 
@@ -62,7 +62,7 @@ export function DashboardPage({ onOpenSpace }: Props) {
             key={space.id}
             className={cn(
               "cursor-pointer transition-colors hover:border-primary/40",
-              space.id === "jackie" && "border-primary/50",
+              space.id === PRIMARY_SPACE_ID && "border-primary/50",
             )}
             onClick={() => onOpenSpace(space)}
           >

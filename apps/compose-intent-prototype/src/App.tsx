@@ -5,19 +5,20 @@ import { ComposePage } from "./pages/ComposePage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { ReviewPage } from "./pages/ReviewPage";
 import { WorkPage } from "./pages/WorkPage";
-import type { SpaceCard } from "./data/spaces";
+import {
+  DEMO_INTENT_PROMPT,
+  DEMO_INTENT_TITLE,
+  PRIMARY_SPACE_ID,
+  type SpaceCard,
+} from "./data/demo";
 import type { ComposerData, ComposerState, RunFlow } from "./types";
 import "./App.css";
-
-const DEMO_TITLE = "Designer's Library";
-const DEMO_PROMPT =
-  "I want to create a library of all of my prototypes. Organized in a way that makes it easy to find, search. Copy, extend, etc. It should use the taxonomy design system components, be accessible, usable, beautiful, easy to read. Have good information hierarchy.";
 
 export function App() {
   const [data, setData] = useState<ComposerData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [state, setState] = useState<ComposerState | null>(null);
-  const [title, setTitle] = useState(DEMO_TITLE);
+  const [title, setTitle] = useState(DEMO_INTENT_TITLE);
 
   const [route, setRoute] = useState<"dashboard" | "intent">("dashboard");
   const [nav, setNav] = useState<IntentNav>("work");
@@ -33,7 +34,7 @@ export function App() {
         setData(json);
         setState({
           ...(scopeDefaults(json, "workshop") as ComposerState),
-          description: DEMO_PROMPT,
+          description: DEMO_INTENT_PROMPT,
         });
       })
       .catch((e: Error) => setLoadError(e.message));
@@ -43,20 +44,20 @@ export function App() {
     setState((prev) => (prev ? { ...prev, ...p } : prev));
   }, []);
 
-  const openDesignersLibrary = () => {
+  const openDemoIntent = () => {
     setRoute("intent");
     setNav(flow === "review-open" ? "review" : "work");
   };
 
   const openSpace = (space: SpaceCard) => {
-    if (space.id === "jackie") openDesignersLibrary();
+    if (space.id === PRIMARY_SPACE_ID) openDemoIntent();
     else setRoute("dashboard");
   };
 
   const loadWorkshopDemo = () => {
     if (!data) return;
-    setTitle(DEMO_TITLE);
-    setState({ ...(scopeDefaults(data, "workshop") as ComposerState), description: DEMO_PROMPT });
+    setTitle(DEMO_INTENT_TITLE);
+    setState({ ...(scopeDefaults(data, "workshop") as ComposerState), description: DEMO_INTENT_PROMPT });
     setFlow("review-open");
     setRoute("intent");
     setNav("compose");
@@ -152,7 +153,7 @@ export function App() {
         else setNav(id);
       }}
       onGoDashboard={() => setRoute("dashboard")}
-      onOpenDesignersLibrary={openDesignersLibrary}
+      onOpenDemoIntent={openDemoIntent}
     >
       {main}
     </Shell>

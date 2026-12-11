@@ -1,3 +1,10 @@
+import {
+  ACTIVE_INTENTS,
+  DEMO_INTENT_TITLE,
+  DEMO_USER_INITIALS,
+  PRIMARY_SPACE_NAME,
+  RAIL_SPACES,
+} from "@/data/demo";
 import type { ReactNode } from "react";
 
 export type IntentNav = "overview" | "work" | "compose" | "graph" | "review";
@@ -9,22 +16,8 @@ type Props = {
   intentNav?: IntentNav;
   onIntentNav?: (nav: IntentNav) => void;
   onGoDashboard?: () => void;
-  onOpenDesignersLibrary?: () => void;
+  onOpenDemoIntent?: () => void;
 };
-
-const SPACES = [
-  "Jackie.Curry",
-  "LiftOff",
-  "Drake Estimator (training)",
-  "DIFM TY 26",
-  "Taxwell.Ops.Kuben",
-];
-
-const ACTIVE = [
-  { space: "Jackie.Curry", title: "Designer's Library", running: true },
-  { space: "Drake Estimator", title: "Estimator v2", running: false },
-  { space: "DIFM TY 26", title: "DIFM integration with Guided…", running: false },
-];
 
 export function Shell({
   mode,
@@ -33,7 +26,7 @@ export function Shell({
   intentNav,
   onIntentNav,
   onGoDashboard,
-  onOpenDesignersLibrary,
+  onOpenDemoIntent,
 }: Props) {
   return (
     <div className="tw-shell">
@@ -51,10 +44,10 @@ export function Shell({
                 Spaces
               </button>
               <span className="tw-crumb__sep">›</span>
-              <span>Jackie.Curry</span>
+              <span>{PRIMARY_SPACE_NAME}</span>
               <span className="tw-crumb__sep">›</span>
-              <button type="button" className="tw-crumb__link" onClick={onOpenDesignersLibrary}>
-                Designer's Library
+              <button type="button" className="tw-crumb__link" onClick={onOpenDemoIntent}>
+                {DEMO_INTENT_TITLE}
               </button>
               {breadcrumbTail ? (
                 <>
@@ -74,7 +67,7 @@ export function Shell({
             ☀
           </button>
           <button type="button" className="tw-avatar" aria-label="Profile">
-            JC
+            {DEMO_USER_INITIALS}
           </button>
         </div>
       </header>
@@ -86,12 +79,12 @@ export function Shell({
               <span>Spaces</span>
               <span className="tw-rail__icons">⇅ +</span>
             </div>
-            {SPACES.map((name) => (
+            {RAIL_SPACES.map((name) => (
               <button
                 key={name}
                 type="button"
-                className={`tw-rail__row${name === "Jackie.Curry" && mode === "intent" ? " tw-rail__row--on" : ""}`}
-                onClick={name === "Jackie.Curry" ? onOpenDesignersLibrary : undefined}
+                className={`tw-rail__row${name === PRIMARY_SPACE_NAME && mode === "intent" ? " tw-rail__row--on" : ""}`}
+                onClick={name === PRIMARY_SPACE_NAME ? onOpenDemoIntent : undefined}
               >
                 {name}
               </button>
@@ -101,20 +94,20 @@ export function Shell({
           <div className="tw-rail__section">
             <div className="tw-rail__head">
               <span>Active</span>
-              <span className="tw-rail__pill">3</span>
+              <span className="tw-rail__pill">{ACTIVE_INTENTS.length}</span>
             </div>
-            {ACTIVE.map((item) => (
+            {ACTIVE_INTENTS.map((item) => (
               <div key={item.title} className="tw-active">
                 <div className="tw-active__meta">{item.space}</div>
                 <button
                   type="button"
                   className="tw-active__title"
-                  onClick={item.title === "Designer's Library" ? onOpenDesignersLibrary : undefined}
+                  onClick={item.primary ? onOpenDemoIntent : undefined}
                 >
                   {item.running ? <span className="tw-spinner" aria-hidden /> : null}
                   {item.title}
                 </button>
-                {item.title === "Designer's Library" && mode === "intent" && onIntentNav ? (
+                {item.primary && mode === "intent" && onIntentNav ? (
                   <div className="tw-subnav">
                     {(
                       [

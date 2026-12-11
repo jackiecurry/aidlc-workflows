@@ -2,6 +2,7 @@ import { RightDrawer } from "@/components/RightDrawer";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { DEMO_DESIGN_SYSTEM } from "@/data/demo";
 import { REVIEW_ARTIFACTS } from "@/data/reviewArtifacts";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
@@ -42,7 +43,7 @@ export function ReviewPage({ onApprove }: Props) {
         </thead>
         <tbody>
           <tr>
-            <td className="py-1 pr-2">Taxwell.Design.Components</td>
+            <td className="py-1 pr-2">{DEMO_DESIGN_SYSTEM}</td>
             <td className="py-1 pr-2">UI library + tokens</td>
             <td>Read-only consumer</td>
           </tr>

@@ -1,3 +1,4 @@
+import { DEMO_DESIGN_SYSTEM } from "@/data/demo";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -87,7 +88,7 @@ export function DependenciesPreview() {
             </thead>
             <tbody>
               <tr className="border-b">
-                <td className="p-1">Taxwell.Design.Components</td>
+                <td className="p-1">{DEMO_DESIGN_SYSTEM}</td>
                 <td className="p-1 text-muted-foreground">UI library + tokens</td>
               </tr>
             </tbody>

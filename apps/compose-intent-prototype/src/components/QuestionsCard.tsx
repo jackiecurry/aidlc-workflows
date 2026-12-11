@@ -22,7 +22,7 @@ export function QuestionsCard({ onSubmit }: Props) {
       </CardHeader>
       <CardContent className="space-y-4 text-base">
         <p>
-          <strong>Lead DRAFT of Practices Discovery</strong> for Designer's Library — decisions I am about to
+          <strong>Lead DRAFT of Practices Discovery</strong> for Component Catalog — decisions I am about to
           commit:
         </p>
         <ul className="list-disc space-y-1 pl-5">

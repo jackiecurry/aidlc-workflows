@@ -5,43 +5,44 @@ export type ReviewArtifact = {
   preview: string;
 };
 
-/** Sample cards from Designer's Library first run (reverse-engineering review). */
+/** Fictional reverse-engineering review cards for the Component Catalog demo intent. */
 export const REVIEW_ARTIFACTS: ReviewArtifact[] = [
   {
     slug: "business-overview",
     title: "Business Overview",
     time: "12/11/2026, 10:32:14 AM",
     preview:
-      "Greenfield repo (README only). Intended domain: personal prototype catalog — find, reuse, quality bar via twl- components.",
+      "Greenfield repo (README only). Intended domain: internal prototype catalog — find, reuse, and quality bar via shared design-system components.",
   },
   {
     slug: "component-inventory",
     title: "Component Inventory",
     time: "12/11/2026, 10:32:59 AM",
-    preview: "External reliance on Taxwell.Design.Components — twl-page, twl-sidebar, twl-card, twl-copy-button…",
+    preview:
+      "Planned reliance on Acme.Design.System — layout shells, cards, copy actions, and taxonomy primitives from the shared package.",
   },
   {
     slug: "architecture",
     title: "Architecture",
     time: "12/11/2026, 10:32:45 AM",
-    preview: "No system yet. Planned consumers: designers-library repo → Taxwell.Design.Components (external).",
+    preview: "No application yet. Planned flow: catalog SPA → design-system package (read-only consumer in inception).",
   },
   {
     slug: "technology-stack",
     title: "Technology Stack",
     time: "12/11/2026, 10:33:30 AM",
-    preview: "This repo: Markdown only. Inherited: TypeScript web components, twl- prefix, SSR-aware elements.",
+    preview: "This repo: documentation stub. Target stack: TypeScript, component library integration, CI checks.",
   },
   {
     slug: "code-quality",
     title: "Code Quality Assessment",
     time: "12/11/2026, 10:33:39 AM",
-    preview: "No tests, lint, or CI yet. Recommend axe checks and Azure DevOps pipeline before construction.",
+    preview: "No tests, lint, or CI yet. Recommend accessibility checks and pipeline gates before construction.",
   },
   {
     slug: "re-timestamp",
     title: "Reverse Engineering Timestamp",
     time: "12/11/2026, 10:33:45 AM",
-    preview: "Scan on branch aidlc/designer-s-library @ c144371. CodeKB read taxwell-design components.",
+    preview: "Scan on branch feature/component-catalog @ a1b2c3d. Knowledge base read for design-system API surface.",
   },
 ];

@@ -4,7 +4,7 @@ export const PRIMARY_SCOPES = [
     id: "workshop",
     title: "Workshop",
     blurb: "Facilitated session: full Inception → Construction → Operation; Ideation skipped.",
-    when: "Training, design labs, prototype libraries like Designer's Library.",
+    when: "Training, design labs, internal prototype or pattern catalogs.",
   },
   {
     id: "feature",
