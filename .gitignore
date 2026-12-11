@@ -58,3 +58,7 @@ CLAUDE.local.md
 # directory anywhere in the repo (root, dist/, tools/, etc.) is ignored.
 **/.pi-lens/
 .pi-lens/
+
+# Compose Intent prototype build output
+apps/compose-intent-prototype/dist/
+apps/compose-intent-prototype/public/composer-data.json

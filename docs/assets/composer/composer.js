@@ -143,6 +143,12 @@ function mount(root, data) {
     });
 
     form.replaceChildren(
+      el("p", {
+        class: "aidlc-composer__callout",
+        text:
+          "Pick a scope first — you usually do not need to change individual stages. " +
+          "Expand Customize stages only when you intentionally trim or add steps.",
+      }),
       el("div", { class: "aidlc-composer__grid" }, [
         field("Scope", scopeSelect, scope.description),
         field("Project", project, scope.existingCode ? "This scope is meant for existing code." : undefined),
@@ -159,15 +165,15 @@ function mount(root, data) {
 
   function renderStages() {
     const scope = findScope(data, state.scope);
-    const children = [
-      el("h3", { text: "Customize stages" }),
+    const inner = el("div", { class: "aidlc-composer__stages-inner" });
+    inner.append(
       el("p", {
         class: "aidlc-composer__hint",
         text:
           "A ticked box runs the stage. Clearing a stage the scope runs adds it to --skip; ticking one it does not run adds it to --add. " +
           "Initialization stages always run.",
       }),
-    ];
+    );
     for (const phase of data.phases) {
       const box = el("fieldset", { class: "aidlc-composer__phase" }, [el("legend", { text: phase.label })]);
       for (const stage of data.stages.filter((s) => s.phase === phase.slug)) {
@@ -183,13 +189,16 @@ function mount(root, data) {
           changed ? el("span", { class: "aidlc-composer__tag", text: base ? "skip" : "add" }) : null,
         ]));
       }
-      children.push(box);
+      inner.append(box);
     }
-    // Puts back only the scope's stages; the settings above stay as they are.
-    const reset = el("button", { type: "button", class: "md-button", text: "Reset the stages to the scope defaults" });
+  const reset = el("button", { type: "button", class: "md-button", text: "Reset the stages to the scope defaults" });
     reset.addEventListener("click", () => update({ grid: scopeDefaults(data, state.scope).grid }));
-    children.push(reset);
-    stagesBox.replaceChildren(...children);
+    inner.append(reset);
+
+    const details = el("details", { class: "aidlc-composer__advanced" });
+    details.append(el("summary", { text: "Advanced: customize stages (optional)" }));
+    details.append(inner);
+    stagesBox.replaceChildren(details);
   }
 
   function renderOutput() {
@@ -211,8 +220,11 @@ function mount(root, data) {
     });
 
     const stats = el("ul", { class: "aidlc-composer__stats" }, [
-      el("li", { text: `${summary.execute} of ${summary.total} stages run` }),
-      el("li", { text: `${summary.gates} approval gates` }),
+      el("li", { text: `${summary.execute} of ${summary.total} stages run for scope ${scope.name}` }),
+      el("li", {
+        text:
+          `${summary.gates} approval gates (~one human approval per stage that runs; Initialization has none)`,
+      }),
       el("li", {
         text: `${summary.reviews.adversarial + summary.reviews.advisory} stage reviews` +
           ` (${summary.reviews.adversarial} adversarial, ${summary.reviews.advisory} advisory)`,
