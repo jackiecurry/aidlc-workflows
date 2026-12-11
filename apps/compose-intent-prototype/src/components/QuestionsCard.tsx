@@ -20,7 +20,7 @@ export function QuestionsCard({ onSubmit }: Props) {
         <CardTitle className="text-base">Questions for you</CardTitle>
         <Badge className="h-5 min-w-5 justify-center rounded-full px-1.5">1</Badge>
       </CardHeader>
-      <CardContent className="space-y-4 text-sm">
+      <CardContent className="space-y-4 text-base">
         <p>
           <strong>Lead DRAFT of Practices Discovery</strong> for Designer's Library — decisions I am about to
           commit:

@@ -24,7 +24,7 @@ export function DashboardPage({ onOpenSpace }: Props) {
           <h1 className="flex items-center gap-2 text-2xl font-semibold">
             <span className="text-primary">◆</span> Spaces
           </h1>
-          <p className="text-muted-foreground text-sm">Shared workspaces where people and AI agents build together.</p>
+          <p className="text-muted-foreground text-base">Shared workspaces where people and AI agents build together.</p>
         </div>
         <Button type="button">+ New Space</Button>
       </header>

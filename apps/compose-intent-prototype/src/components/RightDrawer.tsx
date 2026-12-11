@@ -16,24 +16,24 @@ export function RightDrawer({ timelineCount = 68, defaultTab = "timeline", previ
     <Card className={cn("sticky top-0 max-h-[calc(100vh-5.5rem)] gap-0 overflow-hidden py-0 shadow-sm", className)}>
       <Tabs defaultValue={defaultTab} className="flex h-full flex-col">
         <TabsList className="h-auto w-full justify-start rounded-none border-b bg-transparent p-1">
-          <TabsTrigger value="agent" className="text-xs">
+          <TabsTrigger value="agent" className="text-sm">
             Agent
           </TabsTrigger>
-          <TabsTrigger value="timeline" className="gap-1 text-xs">
+          <TabsTrigger value="timeline" className="gap-1 text-sm">
             Timeline
             <Badge variant="secondary" className="h-4 px-1 text-[10px]">
               {timelineCount}
             </Badge>
           </TabsTrigger>
-          <TabsTrigger value="discuss" className="text-xs">
+          <TabsTrigger value="discuss" className="text-sm">
             Discuss
           </TabsTrigger>
-          <TabsTrigger value="preview" className="text-xs">
+          <TabsTrigger value="preview" className="text-sm">
             Preview
           </TabsTrigger>
         </TabsList>
         <TabsContent value="timeline" className="mt-0 flex-1 overflow-auto p-3">
-          <ul className="tw-timeline space-y-3 text-xs">
+          <ul className="tw-timeline space-y-3 text-sm">
             <li className="flex gap-2">
               <span className="tw-dot tw-dot--accent mt-1.5" />
               <div>
