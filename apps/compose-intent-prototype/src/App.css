@@ -160,8 +160,27 @@ body {
 }
 
 .tw-rail__icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
   font-weight: 400;
-  opacity: 0.7;
+  opacity: 0.85;
+}
+
+.tw-rail__iconbtn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0.15rem 0.35rem;
+  border-radius: 4px;
+  font: inherit;
+  line-height: 1;
+  color: inherit;
+}
+
+.tw-rail__iconbtn:hover {
+  background: #f4f4f5;
+  color: var(--tw-accent);
 }
 
 .tw-rail__pill {

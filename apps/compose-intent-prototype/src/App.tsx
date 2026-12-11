@@ -5,10 +5,12 @@ import { ComposePage } from "./pages/ComposePage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { ReviewPage } from "./pages/ReviewPage";
 import { WorkPage } from "./pages/WorkPage";
+import { NewSpaceDialog } from "./components/NewSpaceDialog";
 import {
   DEMO_INTENT_PROMPT,
   DEMO_INTENT_TITLE,
   PRIMARY_SPACE_ID,
+  SPACE_CARDS,
   type SpaceCard,
 } from "./data/demo";
 import type { ComposerData, ComposerState, RunFlow } from "./types";
@@ -23,6 +25,8 @@ export function App() {
   const [route, setRoute] = useState<"dashboard" | "intent">("dashboard");
   const [nav, setNav] = useState<IntentNav>("work");
   const [flow, setFlow] = useState<RunFlow>("review-open");
+  const [spaces, setSpaces] = useState<SpaceCard[]>(SPACE_CARDS);
+  const [newSpaceOpen, setNewSpaceOpen] = useState(false);
 
   useEffect(() => {
     fetch("/composer-data.json")
@@ -103,7 +107,11 @@ export function App() {
   const main =
     route === "dashboard" ? (
       <div className="tw-main-inner tw-main-inner--fluid">
-        <DashboardPage onOpenSpace={openSpace} />
+        <DashboardPage
+          spaces={spaces}
+          onOpenSpace={openSpace}
+          onNewSpace={() => setNewSpaceOpen(true)}
+        />
       </div>
     ) : (
       <div className={`tw-main-inner${fluid ? " tw-main-inner--fluid" : " tw-main-inner--form"}`}>
@@ -154,8 +162,15 @@ export function App() {
       }}
       onGoDashboard={() => setRoute("dashboard")}
       onOpenDemoIntent={openDemoIntent}
+      onNewSpace={() => setNewSpaceOpen(true)}
+      railSpaces={spaces.map((s) => s.name)}
     >
       {main}
+      <NewSpaceDialog
+        open={newSpaceOpen}
+        onOpenChange={setNewSpaceOpen}
+        onCreated={(space) => setSpaces((prev) => [space, ...prev])}
+      />
     </Shell>
   );
 }

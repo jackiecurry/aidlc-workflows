@@ -3,19 +3,21 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { PRIMARY_SPACE_ID, SPACE_CARDS, type SpaceCard } from "@/data/demo";
+import { PRIMARY_SPACE_ID, type SpaceCard } from "@/data/demo";
 import { cn } from "@/lib/utils";
 import { LayoutGrid, List } from "lucide-react";
 
 type Props = {
+  spaces: SpaceCard[];
   onOpenSpace: (space: SpaceCard) => void;
+  onNewSpace?: () => void;
 };
 
-export function DashboardPage({ onOpenSpace }: Props) {
+export function DashboardPage({ spaces, onOpenSpace, onNewSpace }: Props) {
   const [view, setView] = useState<"grid" | "list">("grid");
   const [query, setQuery] = useState("");
 
-  const filtered = SPACE_CARDS.filter((s) => s.name.toLowerCase().includes(query.toLowerCase()));
+  const filtered = spaces.filter((s) => s.name.toLowerCase().includes(query.toLowerCase()));
 
   return (
     <div className="tw-dashboard w-full space-y-4">
@@ -26,7 +28,9 @@ export function DashboardPage({ onOpenSpace }: Props) {
           </h1>
           <p className="text-muted-foreground text-base">Shared workspaces where people and AI agents build together.</p>
         </div>
-        <Button type="button">+ New Space</Button>
+        <Button type="button" onClick={onNewSpace}>
+          + New Space
+        </Button>
       </header>
 
       <div className="flex flex-wrap gap-2">

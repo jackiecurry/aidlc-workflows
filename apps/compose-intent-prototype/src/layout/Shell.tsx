@@ -17,6 +17,8 @@ type Props = {
   onIntentNav?: (nav: IntentNav) => void;
   onGoDashboard?: () => void;
   onOpenDemoIntent?: () => void;
+  onNewSpace?: () => void;
+  railSpaces?: string[];
 };
 
 export function Shell({
@@ -27,6 +29,8 @@ export function Shell({
   onIntentNav,
   onGoDashboard,
   onOpenDemoIntent,
+  onNewSpace,
+  railSpaces = RAIL_SPACES,
 }: Props) {
   return (
     <div className="tw-shell">
@@ -77,9 +81,16 @@ export function Shell({
           <div className="tw-rail__section">
             <div className="tw-rail__head">
               <span>Spaces</span>
-              <span className="tw-rail__icons">⇅ +</span>
+              <span className="tw-rail__icons">
+                <button type="button" className="tw-rail__iconbtn" aria-label="Sort spaces">
+                  ⇅
+                </button>
+                <button type="button" className="tw-rail__iconbtn" aria-label="New space" onClick={onNewSpace}>
+                  +
+                </button>
+              </span>
             </div>
-            {RAIL_SPACES.map((name) => (
+            {railSpaces.map((name) => (
               <button
                 key={name}
                 type="button"
