@@ -1,25 +1,31 @@
 import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Textarea } from "@/components/ui/textarea";
 
 type Props = {
   onSubmit?: (choice: "approve" | "changes", note: string) => void;
 };
 
 export function QuestionsCard({ onSubmit }: Props) {
-  const [choice, setChoice] = useState<"approve" | "changes" | null>(null);
+  const [choice, setChoice] = useState<string>("");
   const [note, setNote] = useState("");
 
   return (
-    <section className="tw-questions" aria-labelledby="questions-heading">
-      <header className="tw-questions__head">
-        <h2 id="questions-heading">Questions for you</h2>
-        <span className="tw-questions__badge">1</span>
-      </header>
-
-      <div className="tw-questions__body">
+    <Card className="border-amber-200/80 bg-amber-50/90 shadow-none">
+      <CardHeader className="flex flex-row items-center gap-2 space-y-0 pb-2">
+        <CardTitle className="text-base">Questions for you</CardTitle>
+        <Badge className="h-5 min-w-5 justify-center rounded-full px-1.5">1</Badge>
+      </CardHeader>
+      <CardContent className="space-y-4 text-sm">
         <p>
-          <strong>Lead DRAFT of Practices Discovery</strong> for Designer's Library — decisions I am about to commit:
+          <strong>Lead DRAFT of Practices Discovery</strong> for Designer's Library — decisions I am about to
+          commit:
         </p>
-        <ul className="tw-questions__list">
+        <ul className="list-disc space-y-1 pl-5">
           <li>
             <strong>Way of working:</strong> trunk-based, short-lived branches, PR to main.
           </li>
@@ -30,52 +36,49 @@ export function QuestionsCard({ onSubmit }: Props) {
             <strong>Testing posture:</strong> minimal for workshop; axe on catalog UI when built.
           </li>
           <li>
-            <strong>Discovered rules:</strong> UI must use <code>twl-</code> components; a11y baseline on every surface.
+            <strong>Discovered rules:</strong> UI must use <code className="rounded bg-background px-1">twl-</code>{" "}
+            components; a11y baseline on every surface.
           </li>
         </ul>
-        <p className="tw-questions__prompt">Does this all look correct before I generate the artifacts?</p>
+        <p className="font-semibold">Does this all look correct before I generate the artifacts?</p>
 
-        <div className="tw-questions__choices" role="radiogroup" aria-label="Answer">
-          <label className={`tw-choice${choice === "approve" ? " tw-choice--on" : ""}`}>
-            <input
-              type="radio"
-              name="gate-answer"
-              checked={choice === "approve"}
-              onChange={() => setChoice("approve")}
-            />
-            Looks correct
-          </label>
-          <label className={`tw-choice${choice === "changes" ? " tw-choice--on" : ""}`}>
-            <input
-              type="radio"
-              name="gate-answer"
-              checked={choice === "changes"}
-              onChange={() => setChoice("changes")}
-            />
-            Request changes
-          </label>
-        </div>
+        <RadioGroup value={choice} onValueChange={setChoice} className="flex flex-wrap gap-3">
+          <div className="flex items-center gap-2">
+            <RadioGroupItem value="approve" id="q-approve" />
+            <Label htmlFor="q-approve" className="font-normal">
+              Looks correct
+            </Label>
+          </div>
+          <div className="flex items-center gap-2">
+            <RadioGroupItem value="changes" id="q-changes" />
+            <Label htmlFor="q-changes" className="font-normal">
+              Request changes
+            </Label>
+          </div>
+        </RadioGroup>
 
-        <button
+        <Button
           type="button"
-          className="tw-btn tw-btn--teal"
+          className="bg-teal-600 hover:bg-teal-700"
           disabled={!choice}
-          onClick={() => choice && onSubmit?.(choice, note)}
+          onClick={() =>
+            onSubmit?.(choice as "approve" | "changes", note)
+          }
         >
           Submit Answer
-        </button>
+        </Button>
 
-        <label className="tw-field tw-questions__note">
-          <span className="tw-label">Add a note to the agent (optional)</span>
-          <textarea
-            className="tw-input tw-input--area"
+        <div className="space-y-2">
+          <Label htmlFor="agent-note">Add a note to the agent (optional)</Label>
+          <Textarea
+            id="agent-note"
             rows={2}
             placeholder="Redirect the agent if it is heading the wrong way…"
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
-        </label>
-      </div>
-    </section>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

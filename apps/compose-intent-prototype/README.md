@@ -4,11 +4,17 @@ TaxWell **screenshot-faithful** shell: spaces rail, Compose Intent form, AI-DLC 
 
 Uses the same data and logic as the [Interactive Composer](https://awslabs.github.io/aidlc-workflows/guide/05-1-interactive-composer/) (`docs/assets/composer/composer-logic.js` + `scripts/docs-composer-data.ts`).
 
+UI primitives use [shadcn/ui](https://ui.shadcn.com/) (Radix + Tailwind v4). Init pattern:
+
 ```bash
-export PATH="$HOME/.bun/bin:$PATH"  # if bun is not on PATH
+pnpm dlx shadcn@latest init -t vite -y
+```
+
+```bash
+export PATH="$HOME/.bun/bin:$PATH"  # predev/prebuild: composer-data.json
 cd apps/compose-intent-prototype
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 Open http://127.0.0.1:5179

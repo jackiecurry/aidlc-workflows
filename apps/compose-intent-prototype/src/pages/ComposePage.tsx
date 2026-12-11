@@ -1,4 +1,11 @@
-import { useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { scopePlanSummary } from "@/planSummary";
+import { suggestScopeFromText } from "@/scopeCards";
+import type { ComposerData, ComposerState } from "@/types";
 import {
   buildCommand,
   findScope,
@@ -6,9 +13,8 @@ import {
   planSummary,
   scopeDefaults,
 } from "@composer-logic";
-import { scopePlanSummary } from "../planSummary";
-import { suggestScopeFromText } from "../scopeCards";
-import type { ComposerData, ComposerState } from "../types";
+import { ChevronDown } from "lucide-react";
+import { useMemo, useState } from "react";
 
 const CLI_OPTIONS = [
   { id: "kiro", label: "Kiro", hint: "not installed" },
@@ -67,20 +73,20 @@ export function ComposePage({ data, state, onState, title, onTitle, onStartInten
         <h1>Compose Intent</h1>
       </header>
 
-      <label className="tw-field">
-        <span className="tw-label">Title</span>
-        <input className="tw-input" value={title} onChange={(e) => onTitle(e.target.value)} />
-      </label>
+      <div className="space-y-2">
+        <Label htmlFor="intent-title">Title</Label>
+        <Input id="intent-title" value={title} onChange={(e) => onTitle(e.target.value)} />
+      </div>
 
-      <label className="tw-field">
-        <span className="tw-label">Prompt</span>
-        <textarea
-          className="tw-input tw-input--area"
+      <div className="space-y-2">
+        <Label htmlFor="intent-prompt">Prompt</Label>
+        <Textarea
+          id="intent-prompt"
           rows={5}
           value={state.description}
           onChange={(e) => onState({ description: e.target.value })}
         />
-      </label>
+      </div>
 
       <div className="tw-field tw-field--row">
         <div>
@@ -200,13 +206,15 @@ export function ComposePage({ data, state, onState, title, onTitle, onStartInten
           </p>
         </div>
 
-        <details
-          className="tw-stages-advanced"
-          open={stagesOpen}
-          onToggle={(e) => setStagesOpen((e.target as HTMLDetailsElement).open)}
-        >
-          <summary>Customize stages (optional)</summary>
-          <p className="tw-help">
+        <Collapsible open={stagesOpen} onOpenChange={setStagesOpen} className="space-y-2">
+          <CollapsibleTrigger asChild>
+            <Button variant="outline" className="w-full justify-between">
+              Customize stages (optional)
+              <ChevronDown className={`size-4 transition-transform ${stagesOpen ? "rotate-180" : ""}`} />
+            </Button>
+          </CollapsibleTrigger>
+          <CollapsibleContent className="space-y-3">
+          <p className="text-muted-foreground text-xs">
             Checked stages execute; unchecked are skipped. Initialization always runs.
           </p>
           {data.phases.map((phase) => (
@@ -243,21 +251,23 @@ export function ComposePage({ data, state, onState, title, onTitle, onStartInten
             </div>
           ))}
           {(changes.skip.length > 0 || changes.add.length > 0) && (
-            <button
+            <Button
               type="button"
-              className="tw-btn tw-btn--outline"
+              variant="outline"
               onClick={() => onState({ grid: (scopeDefaults(data, state.scope) as ComposerState).grid })}
             >
               Reset to {state.scope} defaults
-            </button>
+            </Button>
           )}
-        </details>
+          </CollapsibleContent>
+        </Collapsible>
       </section>
 
       <div className="tw-compose-foot">
-        <button
+        <Button
           type="button"
-          className="tw-btn tw-btn--start"
+          size="lg"
+          className="min-w-36"
           disabled={!cli || !title.trim() || !state.description.trim()}
           onClick={() => {
             void navigator.clipboard?.writeText(command);
@@ -265,7 +275,7 @@ export function ComposePage({ data, state, onState, title, onTitle, onStartInten
           }}
         >
           Start Intent
-        </button>
+        </Button>
         <span className="tw-muted">
           {cli ? `Ready with ${CLI_OPTIONS.find((c) => c.id === cli)?.label}` : "Select an agent CLI to continue"}
         </span>

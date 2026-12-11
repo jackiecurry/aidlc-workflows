@@ -1,6 +1,12 @@
-import { QuestionsCard } from "../components/QuestionsCard";
-import { REVIEW_ARTIFACTS } from "../data/reviewArtifacts";
-import type { RunFlow } from "../types";
+import { QuestionsCard } from "@/components/QuestionsCard";
+import { RightDrawer } from "@/components/RightDrawer";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { REVIEW_ARTIFACTS } from "@/data/reviewArtifacts";
+import type { RunFlow } from "@/types";
+import { Info } from "lucide-react";
 
 type Props = {
   flow: RunFlow;
@@ -22,7 +28,9 @@ export function WorkPage({ flow, onOpenReview, onQuestionSubmit }: Props) {
             <span className="tw-chip">AI-DLC 2.11.4</span>
             <span className="tw-chip">Autonomous construction</span>
           </div>
-          <span className="tw-tag tw-tag--scope">workshop</span>
+          <Badge variant="secondary" className="bg-primary/10 text-primary">
+            workshop
+          </Badge>
         </header>
 
         <div className="tw-phases" aria-label="Phase progress">
@@ -47,27 +55,31 @@ export function WorkPage({ flow, onOpenReview, onQuestionSubmit }: Props) {
         {showQuestions ? <QuestionsCard onSubmit={() => onQuestionSubmit?.()} /> : null}
 
         {flow === "review-open" && !showQuestions ? (
-          <div className="tw-banner tw-banner--action">
-            <p>
-              <strong>Review open:</strong> reverse-engineering artifacts are ready. Approve the gate to continue to
+          <Alert className="flex flex-wrap items-center justify-between gap-3 border-blue-200 bg-blue-50 text-blue-950">
+            <AlertDescription>
+              <strong>Review open:</strong> reverse-engineering artifacts are ready. Approve to continue to
               practices-discovery (questions follow approval).
-            </p>
-            <button type="button" className="tw-btn tw-btn--dark" onClick={onOpenReview}>
+            </AlertDescription>
+            <Button type="button" onClick={onOpenReview}>
               Open review gate
-            </button>
-          </div>
+            </Button>
+          </Alert>
         ) : null}
 
-        <section className="tw-card tw-card--work">
-          <h2>Work products</h2>
-          <div className="tw-alert tw-alert--info">
-            <span className="tw-alert__icon">i</span>
-            Some stages are intentionally excluded from this scope (workshop) and their artifacts won&apos;t be
-            generated.{" "}
-            <button type="button" className="tw-link">
-              Ideation skipped (7 stages)
-            </button>
-          </div>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Work products</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+          <Alert className="border-blue-200 bg-blue-50 text-blue-950">
+            <Info className="size-4" />
+            <AlertDescription>
+              Some stages are excluded from this scope (workshop).{" "}
+              <button type="button" className="text-primary underline">
+                Ideation skipped (7 stages)
+              </button>
+            </AlertDescription>
+          </Alert>
 
           {!showProducts ? (
             <p className="tw-muted">Artifacts appear after the first gate approves.</p>
@@ -100,48 +112,11 @@ export function WorkPage({ flow, onOpenReview, onQuestionSubmit }: Props) {
               </li>
             </ul>
           )}
-        </section>
+          </CardContent>
+        </Card>
       </div>
 
-      <aside className="tw-drawer" aria-label="Timeline">
-        <div className="tw-drawer__tabs">
-          {["Agent", "Timeline", "Discuss", "Preview"].map((t) => (
-            <button
-              key={t}
-              type="button"
-              className={`tw-drawer__tab${t === "Timeline" ? " tw-drawer__tab--on" : ""}`}
-            >
-              {t}
-              {t === "Timeline" ? <span className="tw-drawer__badge">{showQuestions ? 63 : 68}</span> : null}
-            </button>
-          ))}
-        </div>
-        <ul className="tw-timeline">
-          {showQuestions ? (
-            <li>
-              <span className="tw-dot tw-dot--accent" />
-              <div>
-                <strong>Question Q1 — practices-discovery draft</strong>
-                <span className="tw-muted">just now</span>
-              </div>
-            </li>
-          ) : null}
-          <li>
-            <span className="tw-dot tw-dot--accent" />
-            <div>
-              <strong>reverse-engineering — review gate opened</strong>
-              <span className="tw-muted">10:33 AM</span>
-            </div>
-          </li>
-          <li>
-            <span className="tw-dot" />
-            <div>
-              collaborators set to on for this intent (workshop scope default: off)
-              <span className="tw-muted">10:31 AM</span>
-            </div>
-          </li>
-        </ul>
-      </aside>
+      <RightDrawer timelineCount={showQuestions ? 63 : 68} />
     </div>
   );
 }
