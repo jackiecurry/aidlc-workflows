@@ -1,6 +1,6 @@
 # Compose Intent UI prototype
 
-TaxWell-style **Compose Intent** flow for AI-DLC: scope-first picker, collapsed advanced stages, plan summary, and engine-accurate `/aidlc` command generation.
+TaxWell **screenshot-faithful** shell: spaces rail, Compose Intent form, AI-DLC settings, two-column stage grid, and Work + Timeline. Scope-first guidance with customize stages collapsed by default.
 
 Uses the same data and logic as the [Interactive Composer](https://awslabs.github.io/aidlc-workflows/guide/05-1-interactive-composer/) (`docs/assets/composer/composer-logic.js` + `scripts/docs-composer-data.ts`).
 
