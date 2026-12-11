@@ -2,8 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import { scopeDefaults } from "@composer-logic";
 import { Shell, type IntentNav } from "./layout/Shell";
 import { ComposePage } from "./pages/ComposePage";
+import { DashboardPage } from "./pages/DashboardPage";
+import { ReviewPage } from "./pages/ReviewPage";
 import { WorkPage } from "./pages/WorkPage";
-import type { ComposerData, ComposerState } from "./types";
+import type { SpaceCard } from "./data/spaces";
+import type { ComposerData, ComposerState, RunFlow } from "./types";
 import "./App.css";
 
 const DEMO_TITLE = "Designer's Library";
@@ -15,7 +18,10 @@ export function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [state, setState] = useState<ComposerState | null>(null);
   const [title, setTitle] = useState(DEMO_TITLE);
-  const [nav, setNav] = useState<IntentNav>("compose");
+
+  const [route, setRoute] = useState<"dashboard" | "intent">("dashboard");
+  const [nav, setNav] = useState<IntentNav>("work");
+  const [flow, setFlow] = useState<RunFlow>("review-open");
 
   useEffect(() => {
     fetch("/composer-data.json")
@@ -25,7 +31,10 @@ export function App() {
       })
       .then((json) => {
         setData(json);
-        setState(scopeDefaults(json, "feature") as ComposerState);
+        setState({
+          ...(scopeDefaults(json, "workshop") as ComposerState),
+          description: DEMO_PROMPT,
+        });
       })
       .catch((e: Error) => setLoadError(e.message));
   }, []);
@@ -34,11 +43,32 @@ export function App() {
     setState((prev) => (prev ? { ...prev, ...p } : prev));
   }, []);
 
+  const openDesignersLibrary = () => {
+    setRoute("intent");
+    setNav(flow === "review-open" ? "review" : "work");
+  };
+
+  const openSpace = (space: SpaceCard) => {
+    if (space.id === "jackie") openDesignersLibrary();
+    else setRoute("dashboard");
+  };
+
   const loadWorkshopDemo = () => {
     if (!data) return;
     setTitle(DEMO_TITLE);
     setState({ ...(scopeDefaults(data, "workshop") as ComposerState), description: DEMO_PROMPT });
+    setFlow("review-open");
+    setRoute("intent");
     setNav("compose");
+  };
+
+  const onReviewApprove = () => {
+    setFlow("questions");
+    setNav("work");
+  };
+
+  const onQuestionSubmit = () => {
+    setFlow("artifacts-growing");
   };
 
   if (loadError) {
@@ -57,31 +87,73 @@ export function App() {
     );
   }
 
-  const breadcrumb = nav === "compose" ? "Compose" : nav === "work" ? "Work" : nav === "graph" ? "Graph" : "Overview";
+  const breadcrumb =
+    nav === "review"
+      ? "Review"
+      : nav === "compose"
+        ? "Compose"
+        : nav === "work"
+          ? "Work"
+          : nav === "graph"
+            ? "Graph"
+            : "Overview";
 
-  return (
-    <Shell
-      breadcrumbTail={breadcrumb}
-      intentNav={nav}
-      onIntentNav={setNav}
-      showIntentSubnav
-    >
+  const main =
+    route === "dashboard" ? (
+      <div className="tw-main-inner tw-main-inner--wide">
+        <DashboardPage onOpenSpace={openSpace} />
+      </div>
+    ) : (
       <div className="tw-main-inner">
         <div className="tw-proto-bar">
-          <span>Prototype — matches TaxWell screenshots; edit as we go.</span>
+          <span>
+            Flow: {flow === "review-open" && "approve reverse-engineering →"}
+            {flow === "questions" && "answer practices-discovery question →"}
+            {flow === "artifacts-growing" && "artifacts generate on Work"}
+            {flow === "fresh" && "start from Compose"}
+          </span>
           <button type="button" className="tw-btn tw-btn--outline" onClick={loadWorkshopDemo}>
-            Workshop demo
+            Reset workshop demo
           </button>
         </div>
-        {nav === "work" ? <WorkPage /> : nav === "compose" ? (
-          <ComposePage data={data} state={state} onState={patch} title={title} onTitle={setTitle} />
+        {nav === "review" ? (
+          <ReviewPage onApprove={onReviewApprove} />
+        ) : nav === "work" ? (
+          <WorkPage flow={flow} onOpenReview={() => setNav("review")} onQuestionSubmit={onQuestionSubmit} />
+        ) : nav === "compose" ? (
+          <ComposePage
+            data={data}
+            state={state}
+            onState={patch}
+            title={title}
+            onTitle={setTitle}
+            onStartIntent={() => {
+              setFlow("review-open");
+              setNav("work");
+            }}
+          />
         ) : (
           <div className="tw-card">
             <h2>{breadcrumb}</h2>
-            <p className="tw-muted">Placeholder — wire Overview / Graph from your next screenshots.</p>
+            <p className="tw-muted">Placeholder for Overview / Graph.</p>
           </div>
         )}
       </div>
+    );
+
+  return (
+    <Shell
+      mode={route}
+      breadcrumbTail={route === "intent" ? breadcrumb : undefined}
+      intentNav={nav === "review" ? "work" : nav}
+      onIntentNav={(id) => {
+        if (id === "work") setNav("work");
+        else setNav(id);
+      }}
+      onGoDashboard={() => setRoute("dashboard")}
+      onOpenDesignersLibrary={openDesignersLibrary}
+    >
+      {main}
     </Shell>
   );
 }

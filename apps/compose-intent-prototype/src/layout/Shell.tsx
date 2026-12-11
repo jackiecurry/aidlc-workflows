@@ -1,51 +1,72 @@
 import type { ReactNode } from "react";
 
-export type IntentNav = "overview" | "work" | "compose" | "graph";
+export type IntentNav = "overview" | "work" | "compose" | "graph" | "review";
 
 type Props = {
-  breadcrumbTail: string;
+  mode: "dashboard" | "intent";
+  breadcrumbTail?: string;
   children: ReactNode;
   intentNav?: IntentNav;
   onIntentNav?: (nav: IntentNav) => void;
-  showIntentSubnav?: boolean;
+  onGoDashboard?: () => void;
+  onOpenDesignersLibrary?: () => void;
 };
 
 const SPACES = [
   "Jackie.Curry",
+  "LiftOff",
   "Drake Estimator (training)",
   "DIFM TY 26",
-  "LiftOff",
   "Taxwell.Ops.Kuben",
 ];
 
 const ACTIVE = [
-  { space: "Jackie.Curry", title: "Designer's Library", historical: true },
-  { space: "Drake Estimator", title: "Estimator v2", historical: false },
-  { space: "DIFM TY 26", title: "DIFM integration with Guided…", historical: false },
+  { space: "Jackie.Curry", title: "Designer's Library", running: true },
+  { space: "Drake Estimator", title: "Estimator v2", running: false },
+  { space: "DIFM TY 26", title: "DIFM integration with Guided…", running: false },
 ];
 
-export function Shell({ breadcrumbTail, children, intentNav, onIntentNav, showIntentSubnav }: Props) {
+export function Shell({
+  mode,
+  breadcrumbTail,
+  children,
+  intentNav,
+  onIntentNav,
+  onGoDashboard,
+  onOpenDesignersLibrary,
+}: Props) {
   return (
     <div className="tw-shell">
       <header className="tw-top">
         <div className="tw-top__left">
-          <span className="tw-logo" aria-hidden>
-            ◆
-          </span>
-          <span className="tw-brand">AI-DLC</span>
-          <nav className="tw-crumb" aria-label="Breadcrumb">
-            <span>Spaces</span>
-            <span className="tw-crumb__sep">›</span>
-            <span>Jackie.Curry</span>
-            <span className="tw-crumb__sep">›</span>
-            <span>Designer's Library</span>
-            <span className="tw-crumb__sep">›</span>
-            <span className="tw-crumb__here">{breadcrumbTail}</span>
-          </nav>
+          <button type="button" className="tw-brandbtn" onClick={onGoDashboard}>
+            <span className="tw-logo" aria-hidden>
+              ◆
+            </span>
+            <span className="tw-brand">AI-DLC{mode === "dashboard" ? " Spaces" : ""}</span>
+          </button>
+          {mode === "intent" ? (
+            <nav className="tw-crumb" aria-label="Breadcrumb">
+              <button type="button" className="tw-crumb__link" onClick={onGoDashboard}>
+                Spaces
+              </button>
+              <span className="tw-crumb__sep">›</span>
+              <span>Jackie.Curry</span>
+              <span className="tw-crumb__sep">›</span>
+              <button type="button" className="tw-crumb__link" onClick={onOpenDesignersLibrary}>
+                Designer's Library
+              </button>
+              {breadcrumbTail ? (
+                <>
+                  <span className="tw-crumb__sep">›</span>
+                  <span className="tw-crumb__here">{breadcrumbTail}</span>
+                </>
+              ) : null}
+            </nav>
+          ) : null}
         </div>
         <div className="tw-top__right">
           <div className="tw-search">
-            <span className="tw-search__icon">⌕</span>
             <span className="tw-search__ph">Search…</span>
             <kbd>⌘K</kbd>
           </div>
@@ -69,7 +90,8 @@ export function Shell({ breadcrumbTail, children, intentNav, onIntentNav, showIn
               <button
                 key={name}
                 type="button"
-                className={`tw-rail__row${name === "Jackie.Curry" ? " tw-rail__row--on" : ""}`}
+                className={`tw-rail__row${name === "Jackie.Curry" && mode === "intent" ? " tw-rail__row--on" : ""}`}
+                onClick={name === "Jackie.Curry" ? onOpenDesignersLibrary : undefined}
               >
                 {name}
               </button>
@@ -84,11 +106,15 @@ export function Shell({ breadcrumbTail, children, intentNav, onIntentNav, showIn
             {ACTIVE.map((item) => (
               <div key={item.title} className="tw-active">
                 <div className="tw-active__meta">{item.space}</div>
-                <button type="button" className="tw-active__title">
+                <button
+                  type="button"
+                  className="tw-active__title"
+                  onClick={item.title === "Designer's Library" ? onOpenDesignersLibrary : undefined}
+                >
+                  {item.running ? <span className="tw-spinner" aria-hidden /> : null}
                   {item.title}
-                  {item.historical ? <span className="tw-tag tw-tag--hist">HISTORICAL</span> : null}
                 </button>
-                {item.title === "Designer's Library" && showIntentSubnav && onIntentNav ? (
+                {item.title === "Designer's Library" && mode === "intent" && onIntentNav ? (
                   <div className="tw-subnav">
                     {(
                       [

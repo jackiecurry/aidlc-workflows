@@ -23,9 +23,10 @@ type Props = {
   onState: (patch: Partial<ComposerState>) => void;
   title: string;
   onTitle: (v: string) => void;
+  onStartIntent?: () => void;
 };
 
-export function ComposePage({ data, state, onState, title, onTitle }: Props) {
+export function ComposePage({ data, state, onState, title, onTitle, onStartIntent }: Props) {
   const [stagesOpen, setStagesOpen] = useState(false);
   const [aiSteering, setAiSteering] = useState("");
   const [aiNote, setAiNote] = useState<string | null>(null);
@@ -258,7 +259,10 @@ export function ComposePage({ data, state, onState, title, onTitle }: Props) {
           type="button"
           className="tw-btn tw-btn--start"
           disabled={!cli || !title.trim() || !state.description.trim()}
-          onClick={() => void navigator.clipboard?.writeText(command)}
+          onClick={() => {
+            void navigator.clipboard?.writeText(command);
+            onStartIntent?.();
+          }}
         >
           Start Intent
         </button>

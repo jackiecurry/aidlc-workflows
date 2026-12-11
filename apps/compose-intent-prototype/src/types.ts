@@ -49,3 +49,5 @@ export type ComposerState = {
 };
 
 export type ComposeMode = "predefined" | "ai";
+
+export type RunFlow = "fresh" | "review-open" | "questions" | "artifacts-growing";
