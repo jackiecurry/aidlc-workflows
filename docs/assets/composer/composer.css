@@ -5,6 +5,19 @@
   margin: 1.5em 0;
 }
 
+.aidlc-composer__callout {
+  border-left: 0.25rem solid var(--md-accent-fg-color);
+  padding: 0.5em 0.75em;
+  margin: 0 0 0.8em;
+  background: var(--md-accent-bg-color--lighter, var(--md-default-bg-color));
+}
+
+.aidlc-composer__advanced summary {
+  cursor: pointer;
+  font-weight: 700;
+  margin-bottom: 0.4em;
+}
+
 .aidlc-composer__form,
 .aidlc-composer__output,
 .aidlc-composer__stages {
